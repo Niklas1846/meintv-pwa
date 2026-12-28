@@ -1,0 +1,11 @@
+# Ignore everything in the workspace root by default (Windows, Android, webOS, profiles, backups)
+/*
+
+# Allowlist only the iOS PWA, its GitHub Pages workflow, and this .gitignore
+!.gitignore
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/deploy_pwa.yml
+!/ios_pwa_meintv/
