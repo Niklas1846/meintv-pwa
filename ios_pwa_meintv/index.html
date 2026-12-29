@@ -1381,7 +1381,7 @@
     let filteredChannels = [];
     let renderedCount = 0;
     let languages = [];
-    let activeLanguage = loadStr(KEY_LANG, "Alle");
+    let activeLanguage = loadStr(KEY_LANG, "Deutsch");
     let activeCategory = "Alle";
     let searchQuery = "";
     let activeTab = "tv";
@@ -1420,9 +1420,6 @@
     }
     function saveJson(k, v) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (_e) {}
-    }
-    function escapeHtml(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
     // ---- YouTube-ID extrahieren (iOS/Safari-kompatibel) ----
 // Unterstützt: youtu.be/, youtube.com/watch, /shorts/, /embed/, /live/
@@ -1483,14 +1480,13 @@ function launchYouTubeOnIos(videoUrl) {
 
 // ---- YouTube-Button-Handler im Kanal-Klick ----
 // Prüft auf YouTube-URL und leitet weiter, anstatt im <video>-Tag zu landen.
-function handleYouTubeChannelClick(url, fallback) {
+function handleYouTubeChannelClick(url) {
   const videoId = extractYouTubeId(url);
   if (videoId) {
     launchYouTubeOnIos(url);
     return; // Nicht playStream() aufrufen, damit video-Element nicht hängt
   }
   // Keine YouTube-URL: normales Verhalten
-  if (typeof fallback === "function") fallback();
 }
 
 // In die Channel-Klick-Handler einbauen (siehe renderChannels / filterChannels etc.)
@@ -2239,10 +2235,7 @@ function handleYouTubeChannelClick(url, fallback) {
       if (filteredChannels.length === 1) {
         const ch = filteredChannels[0];
         // YouTube-URL prüfen: nicht im <video>-Tag landen, sondern App öffnen
-        handleYouTubeChannelClick(ch.url, () => {
-      // Öffnet YouTube-App direkt, ohne im <video>-Tag zu landen
-      launchYouTubeOnIos(ch.url);
-    });
+        handleYouTubeChannelClick(ch.url, () => playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv"));
       }
     }
 
