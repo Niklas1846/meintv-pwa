@@ -2235,7 +2235,10 @@ function handleYouTubeChannelClick(url) {
       if (filteredChannels.length === 1) {
         const ch = filteredChannels[0];
         // YouTube-URL prüfen: nicht im <video>-Tag landen, sondern App öffnen
-        handleYouTubeChannelClick(ch.url, () => playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv"));
+        handleYouTubeChannelClick(ch.url, () => {
+      // Öffnet YouTube-App direkt, ohne im <video>-Tag zu landen
+      launchYouTubeOnIos(ch.url);
+    });
       }
     }
 
