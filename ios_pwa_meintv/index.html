@@ -20,26 +20,36 @@
   <script src="lib/hls.min.js" defer></script>
 
   <style>
-    :root {
-      --bg-base: #0c0d14;
-      --bg-surface: #141624;
-      --bg-card: rgba(24, 27, 44, 0.78);
+    /* iOS Dark Mode Palette nach Apple Human Interface Guidelines */
+:root {
+      --bg-base: #000000;
+      --bg-surface: #1c1c1e;
+      --bg-card: #2c2c2e;
       --bg-card-solid: #181b2c;
-      --bg-card-elevated: rgba(34, 38, 62, 0.88);
-      --border: rgba(255, 255, 255, 0.09);
-      --accent-cyan: #22d3ee;
-      --accent-violet: #8b5cf6;
-      --accent-magenta: #ec4899;
-      --accent-amber: #f59e0b;
-      --accent-emerald: #34d399;
-      --danger: #fb7185;
+      --bg-card-elevated: #2c2c2e;
+      --border: 0.5px solid rgba(255, 255, 255, 0.12);
+      --accent: #0a84ff;
       --text: #f8fafc;
-      --muted: #9aa3bc;
-      --ambient-1: rgba(34, 211, 238, 0.30);
-      --ambient-2: rgba(168, 85, 247, 0.28);
+      --muted: #86868b;
+      --danger: #ff3b30;
+      --warning: #ff9f0a;
+      --ambient-1: rgba(10, 132, 255, 0.15);
+      --ambient-2: rgba(139, 51, 239, 0.18);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --tabbar-h: 64px;
+      --tabbar-h: 49px;
+      --segment-h: 36px;
+    }
+
+    /* iOS Dark Mode Override für Vollmodus / Dark-Light-Transition */
+    @media (color-scheme: dark) {
+      :root {
+        --bg-base: #000000;
+        --bg-surface: #1c1c1e;
+        --bg-card: #2c2c2e;
+        --border: 0.5px solid rgba(255, 255, 255, 0.12);
+        --accent: #0a84ff;
+      }
     }
 
     * {
@@ -60,44 +70,53 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Abschaltbarer GPU-Ambient-Light-Hintergrund (ohne Video-Frame-Sampling) */
+    *:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+
+    /* iOS-kompatibler Ambient-Light-Hintergrund (GPU-frei, kein Frame-Sampling) */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(165deg, #101220 0%, #0c0d14 55%, #120e1e 100%);
+      background: #0c0d14;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
       transition: opacity 0.35s ease;
     }
 
-    body.ambient-off .ambient-bg .ambient-orb {
-      display: none;
+    body.ambient-off .ambient-bg {
+      background: #000000;
     }
 
     .ambient-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(78px);
-      opacity: 0.72;
+      filter: blur(70px);
+      opacity: 0.6;
       transition: background 1.2s ease;
     }
 
     .ambient-orb.orb-1 {
-      width: 340px;
-      height: 340px;
-      top: -110px;
-      left: -90px;
+      width: 300px;
+      height: 300px;
+      top: -80px;
+      left: -60px;
       background: radial-gradient(circle, var(--ambient-1) 0%, transparent 70%);
     }
 
     .ambient-orb.orb-2 {
-      width: 320px;
-      height: 320px;
-      bottom: 40px;
-      right: -110px;
+      width: 280px;
+      height: 280px;
+      bottom: 30px;
+      right: -70px;
       background: radial-gradient(circle, var(--ambient-2) 0%, transparent 70%);
     }
 
@@ -1004,21 +1023,20 @@
     <div class="ambient-orb orb-2"></div>
   </div>
 
-  <!-- Zweizeiliger iPhone-Header (Dynamic Island & Notch safe, kein Umbruch) -->
-  <header class="app-header">
-    <div class="header-row1">
-      <div class="brand-left">
-        <img src="icon-180.png" alt="MeinTV" />
-        <span class="brand-title">MeinTV</span>
-        <span class="ver-pill">3.2</span>
+  <!-- Zweizeiliger iPhone-Header (Dynamic Island & Notch safe, Glassmorphism) -->
+  <header class="app-header" style="background: rgba(28, 28, 30, 0.86); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border-bottom: var(--border); height: calc(var(--safe-top) + 56px); padding-top: calc(var(--safe-top) + 10px);">
+    <div class="header-row1" style="height: 36px; line-height: 36px;">
+      <div class="brand-left" style="flex: 1;">
+        <img src="icon-180.png" alt="MeinTV" style="width: 28px; height: 28px; border-radius: 8px; object-fit: cover; margin-right: 8px; flex-shrink: 0;">
+        <span class="brand-title" style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px;">MeinTV</span>
       </div>
-      <div class="header-pills">
-        <button id="btnAmbient" class="hdr-pill on" onclick="toggleAmbient()" title="Ambient Light ein/aus">✨ AN</button>
-        <button id="btnHttpsFilter" class="hdr-pill https-on hidden" onclick="toggleHttpsOnly()" title="Mixed-Content HTTPS-Filter">🔒 HTTPS</button>
-        <button id="btnGlobalLang" class="hdr-pill lang-btn" onclick="openLangSheet()">🇩🇪 DE ▾</button>
+      <div class="header-pills" style="gap: 6px; align-self: center;">
+        <button id="btnAmbient" class="hdr-pill on" style="height: 32px; padding: 0 10px; font-size: 12px; font-weight: 700; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07); color: var(--text); onclick="toggleAmbient()" title="Ambient Light ein/aus">✨ AN</button>
+        <button id="btnHttpsFilter" class="hdr-pill https-on hidden" style="height: 32px; padding: 0 10px; font-size: 12px; font-weight: 700; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07); color: var(--text); onclick="toggleHttpsOnly()" title="Mixed-Content HTTPS-Filter">🔒 HTTPS</button>
+        <button id="btnGlobalLang" class="hdr-pill lang-btn" style="height: 32px; padding: 0 10px; font-size: 12px; font-weight: 700; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07); color: var(--text); onclick="openLangSheet()">🇩🇪 DE ▾</button>
       </div>
     </div>
-    <div class="header-row2" id="headerSub">Lade Senderliste…</div>
+    <div class="header-row2" id="headerSub" style="margin-top: 4px; font-size: 11px; color: var(--muted); white-space: nowrap;">Lade Senderliste…</div>
   </header>
 
   <main class="app-main">
@@ -1403,9 +1421,76 @@
     function saveJson(k, v) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (_e) {}
     }
-    function escapeHtml(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    // ---- YouTube-ID extrahieren (iOS/Safari-kompatibel) ----
+// Unterstützt: youtu.be/, youtube.com/watch, /shorts/, /embed/, /live/
+// Gibt den videoId-String zurück oder leeren String, wenn nicht auffindbar.
+function extractYouTubeId(url) {
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase();
+    let id = "";
+    // youtu.be/abc123
+    if (host === "youtu.be") {
+      id = u.pathname.slice(1); // /abc -> abc
+      if (!id) return "";
     }
+    // youtube.com/watch?v=abc
+    else if (host === "youtube.com" || host === "www.youtube.com") {
+      id = u.searchParams.get("v") || "";
+      // /shorts/abc123
+      if (!id && u.pathname.startsWith("/shorts/")) {
+        id = u.pathname.split("/")[2] || "";
+      }
+      // /embed/abc123
+      if (!id && u.pathname.startsWith("/embed/")) {
+        id = u.pathname.split("/")[2] || "";
+      }
+      // /live/abc123
+      if (!id && u.pathname.startsWith("/live/")) {
+        id = u.pathname.split("/")[2] || "";
+      }
+    }
+    // www.youtu.be
+    else if (host === "www.youtu.be") {
+      id = u.pathname.slice(1);
+    }
+    if (!id) return "";
+    return /^[\w-]{11}$/.test(id) ? id : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+// ---- YouTube-Intent für iOS/Safari (window.open) ----
+// Öffnet YouTube-Video per window.open, damit die YouTube-App startet
+// oder im Browser geöffnet wird. Nutzung von extractYouTubeId für saubere URLs.
+function launchYouTubeOnIos(videoUrl) {
+  const videoId = extractYouTubeId(videoUrl);
+  if (!videoId) {
+    // Keine verwertbare ID -> Original-URL im System-Browser öffnen
+    try { window.open(videoUrl, "_system"); } catch (_e) { window.location.href = videoUrl; }
+    return;
+  }
+  // Saubere watch-URL für YouTube-App / Browser
+  const watchUrl = "https://www.youtube.com/watch?v=" + videoId;
+  // _system öffnet immer den externen Browser/YouTube-App, _blank nutzt In-App-WebView
+  try { window.open(watchUrl, "_system"); } catch (_e2) { window.location.href = watchUrl; }
+}
+
+// ---- YouTube-Button-Handler im Kanal-Klick ----
+// Prüft auf YouTube-URL und leitet weiter, anstatt im <video>-Tag zu landen.
+function handleYouTubeChannelClick(url) {
+  const videoId = extractYouTubeId(url);
+  if (videoId) {
+    launchYouTubeOnIos(url);
+    return; // Nicht playStream() aufrufen, damit video-Element nicht hängt
+  }
+  // Keine YouTube-URL: normales Verhalten
+}
+
+// In die Channel-Klick-Handler einbauen (siehe renderChannels / filterChannels etc.)
+// btn.onclick = () => { handleYouTubeChannelClick(ch.url); playStream(...) oder ähnlich }
     function showToast(msg, ms) {
       const el = document.getElementById("toastPill");
       el.textContent = msg;
@@ -2149,7 +2234,8 @@
       }
       if (filteredChannels.length === 1) {
         const ch = filteredChannels[0];
-        playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv");
+        // YouTube-URL prüfen: nicht im <video>-Tag landen, sondern App öffnen
+        handleYouTubeChannelClick(ch.url, () => playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv"));
       }
     }
 
@@ -2196,8 +2282,11 @@
         <button class="ch-fav-btn ${isFav ? "active" : ""}" aria-label="Favorit">${isFav ? "★" : "☆"}</button>
       `;
       row.onclick = () => {
-        currentIdx = idx;
-        playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv");
+        // YouTube-URL prüfen vor playStream
+        handleYouTubeChannelClick(ch.url, () => {
+          currentIdx = idx;
+          playStream(ch.url, `${ch.displayPos}. ${ch.name}`, `${ch.group} · ${ch.lang}`, ch, "tv");
+        });
       };
       row.querySelector(".ch-fav-btn").onclick = (ev) => {
         ev.stopPropagation();
@@ -2324,7 +2413,12 @@
             const btn = document.createElement("button");
             btn.className = "med-card";
             btn.innerHTML = `<div class="med-meta"><span>MEDIATHEK</span></div><div class="med-title">${escapeHtml(r.title)}</div>`;
-            btn.onclick = () => playStream(r.url, r.title, r.subtitle || "Mediathek", null, "vod");
+            // YouTube-Check vor playStream
+        if (/google.youtube.com/.test(r.url) || /youtube.com/.test(r.url) || /youtu.be/.test(r.url)) {
+          launchYouTubeOnIos(r.url);
+          return;
+        }
+        playStream(r.url, r.title, r.subtitle || "Mediathek", null, "vod");
             f.appendChild(btn);
           }
         });
