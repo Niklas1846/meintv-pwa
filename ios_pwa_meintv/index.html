@@ -1421,6 +1421,9 @@
     function saveJson(k, v) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (_e) {}
     }
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
     // ---- YouTube-ID extrahieren (iOS/Safari-kompatibel) ----
 // Unterstützt: youtu.be/, youtube.com/watch, /shorts/, /embed/, /live/
 // Gibt den videoId-String zurück oder leeren String, wenn nicht auffindbar.
@@ -1480,13 +1483,14 @@ function launchYouTubeOnIos(videoUrl) {
 
 // ---- YouTube-Button-Handler im Kanal-Klick ----
 // Prüft auf YouTube-URL und leitet weiter, anstatt im <video>-Tag zu landen.
-function handleYouTubeChannelClick(url) {
+function handleYouTubeChannelClick(url, fallback) {
   const videoId = extractYouTubeId(url);
   if (videoId) {
     launchYouTubeOnIos(url);
     return; // Nicht playStream() aufrufen, damit video-Element nicht hängt
   }
   // Keine YouTube-URL: normales Verhalten
+  if (typeof fallback === "function") fallback();
 }
 
 // In die Channel-Klick-Handler einbauen (siehe renderChannels / filterChannels etc.)
